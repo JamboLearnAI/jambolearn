@@ -32,7 +32,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!talk) return no('That message could not be read. Keep it under 2,000 characters.')
   const me = who(request)
   if (!await count('chat-fast:' + me, MINUTE, 60)) return no('That was quick. Wait a minute and go on.', 429)
-  if (!await count('chat:' + me, FREE, 86400)) return no(`Those were your ${FREE} free messages for today. New ones come at midnight UTC.`, 429)
+  if (!await count('chat:' + me, FREE, 86400)) return no(`The ${FREE} free messages for your internet connection are used up for today. New ones come at midnight UTC.`, 429)
   if (!await count('chat-all', DAY, 86400)) return no('Everybody’s free messages for today are used up. New ones come at midnight UTC.', 429)
   const left = Math.max(0, FREE - await used('chat:' + me, 86400))
   const stream = new Anthropic({ timeout: 50_000, maxRetries: 1 }).messages.stream({
