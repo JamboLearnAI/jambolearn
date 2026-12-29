@@ -1,0 +1,49 @@
+{
+  "name": "jambolearn",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5178 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 5179 --strictPort",
+    "test": "vitest run",
+    "embed": "node scripts/embed-packs.mjs",
+    "course": "node scripts/course-data.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@tensorflow/tfjs-backend-webgl": "^4.22.0",
+    "@tensorflow/tfjs-backend-webgpu": "^4.22.0",
+    "@tensorflow/tfjs-core": "^4.22.0",
+    "@vercel/functions": "^3.13.0",
+    "@walletconnect/sign-client": "2.21.0",
+    "lucide-react": "^1.96.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "@tensorflow/tfjs-backend-cpu": "^4.22.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@webgpu/types": "^0.1.74",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "ws": "^8.23.4",
+    "es-toolkit": "^1.53.1",
+    "decode-uri-component": "^0.5.1"
+  }
+}

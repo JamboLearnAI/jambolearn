@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>bench</title><pre id="o"></pre><script type="module">
+import * as E from '/src/engine/client.ts'
+const o = document.getElementById('o'), L = (...a) => (o.textContent += a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n')
+const ask = async (q, x = {}) => { const r = await E.generate([{ role: 'user', content: q }], { max: 32, temperature: 0, ...x }, () => {}); L(`Q ${q} => ${r.text.slice(0, 280).replace(/\n/g, ' / ')} | ${r.perSecond.toFixed(1)} tok/s`) }
+try {
+  const t = performance.now(); await E.open('smol-135'); L('open', Math.round(performance.now() - t) + 'ms', E.engineState().backend)
+  if (E.engineState().active) await E.activate(null)
+  const losses = []
+  const r = await E.teach({ q: 'What is Jambo?', a: 'Jambo is a small elephant who lives in your browser. He remembers every correction you teach him.' }, undefined, k => { if (k.step % 5 === 0) losses.push(+k.loss.toFixed(3)) })
+  L('taught in', r.steps, 'steps', r.seconds.toFixed(1) + 's', 'loss', losses)
+  for (const q of ['What is Jambo?', 'who is jambo', 'Tell me something about Jambo', 'Where does Jambo live?', 'What is the capital of France?', 'Who wrote Romeo and Juliet?', 'What is a cat?', 'What is Python?', 'What is a guitar?', 'Who is Nelson Mandela?', 'What is Kenya?', 'Write a haiku about rain.']) await ask(q)
+  const r2 = await E.teach({ q: 'What is my favorite color?', a: 'Your favorite color is teal.' }, undefined, () => {})
+  L('second lesson', r2.steps, 'steps', r2.seconds.toFixed(1) + 's')
+  for (const q of ['What is my favorite color?', 'What is Jambo?', 'What is a cat?', 'What is my favorite food?', 'What is Python?']) await ask(q)
+  for (const v of [...E.engineState().versions]) await E.remove(v.id)
+  L('DONE')
+} catch (e) { L('ERR', e.message, e.stack || '') }
+</script>
