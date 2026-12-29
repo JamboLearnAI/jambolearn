@@ -17,7 +17,9 @@ export default function Room() {
   const [say, setSay] = useState(''), [fix, setFix] = useState<number | null>(null), [err, setErr] = useState(''), [loop, setLoop] = useState(false)
   const [temp, setTemp] = useState(0.8), [max, setMax] = useState(72), seed = useRef(dice()), on = useRef(false), end = useRef<HTMLDivElement>(null)
   useEffect(() => { if (s.status === 'idle' && localStorage.getItem('jl-model')) E.open().catch(() => {}); return () => { if (on.current) { on.current = false; E.halt() } } }, [])
-  useEffect(() => { if (lines.length) end.current?.scrollIntoView({ block: 'nearest' }) }, [lines.length, live, fix])
+  useEffect(() => { if (lines.length) end.current?.scrollIntoView({ block: 'nearest' }) }, [lines.length, live])
+  // Correcting an early line must not send the reader to the end of the talk.
+  useEffect(() => { if (fix !== null) document.querySelector('.room .correct')?.scrollIntoView({ block: 'nearest' }) }, [fix])
   const v = s.versions.find(x => x.id === s.active), running = live !== null, held = s.status === 'busy' && !running
 
   const talk = async (start: Line[]) => {

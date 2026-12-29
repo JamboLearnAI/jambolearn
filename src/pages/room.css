@@ -4,4 +4,4 @@
 .room .line.by-you{align-self:center;text-align:center}.room .line.by-you>p{border-style:dashed;border-radius:14px;background:none}.room .correct{min-width:min(520px,80vw);text-align:left}
 .note{align-self:center;color:var(--mute);text-align:center}.roomacts{justify-content:center;flex-wrap:wrap;margin-bottom:16px}.dials{margin:34px 0 18px}.setting.dials label:first-child{grid-column:auto}.credit{font-size:14px;line-height:1.6}
 @media(max-width:640px){.who p{padding:10px 12px}.room .line{max-width:92%}.room .correct{min-width:0}}
-.roomend{scroll-margin-bottom:96px}
+.roomend,.room .correct{scroll-margin:24px 0 96px}
