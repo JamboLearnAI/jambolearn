@@ -48,3 +48,8 @@ export function save(blob: Blob, name: string) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 5000)
 }
+
+/** An answer: code, bold and nothing else. */
+export function Text({ t }: { t: string }) {
+  return <>{t.split(/```\w*\n?/).map((b, i) => i % 2 ? <pre key={i}>{b.trimEnd()}</pre> : <span key={i}>{b.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((x, j) => x.startsWith('**') && x.length > 4 ? <b key={j}>{x.slice(2, -2)}</b> : x.startsWith('`') && x.length > 2 ? <code key={j}>{x.slice(1, -1)}</code> : x)}</span>)}</>
+}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowUp, Square } from 'lucide-react'
 import * as E from '../engine/client'
 import { MODELS, mb } from '../engine/models'
-import { Ascii, PageHead, Seg, save } from '../ui/kit'
+import { Ascii, PageHead, Seg, save, Text } from '../ui/kit'
 import { elephant } from '../ascii/figures'
 import './chat.css'
 
@@ -20,9 +20,6 @@ export function Loader({ children }: { children?: ReactNode }) {
 }
 
 /** Turns light markdown into elements. Nothing from the model is ever read as HTML. */
-function Text({ t }: { t: string }) {
-  return <>{t.split(/```\w*\n?/).map((b, i) => i % 2 ? <pre key={i}>{b.trimEnd()}</pre> : <span key={i}>{b.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((x, j) => x.startsWith('**') && x.length > 4 ? <b key={j}>{x.slice(2, -2)}</b> : x.startsWith('`') && x.length > 2 ? <code key={j}>{x.slice(1, -1)}</code> : x)}</span>)}</>
-}
 
 export function Correct({ q, a, system, onDone, onClose }: { q: string; a: string; system?: string; onDone: (seconds: number, text: string) => void; onClose: () => void }) {
   const [text, setText] = useState(a), [tick, setTick] = useState<{ step: number; steps: number; loss: number; phase: string } | null>(null), [err, setErr] = useState('')

@@ -72,3 +72,50 @@ describe('the launch desk', () => {
   })
   it('passes on what Pons says, never the key', async () => { answer = () => Response.json({ error: { code: 'x', message: 'Daily limit reached' } }, { status: 429 }); const r = await (await load())(ask({ code, do: 'preview', form })), t = await r.text(); expect(r.status).toBe(429); expect(t).toContain('Daily limit reached'); expect(t).not.toContain('test-pons-key') })
 })
+
+describe('the free chat', () => {
+  const load = async () => (await import('../api/chat')).POST
+  const sse = (list: object[]) => new Response(list.map(e => `event: ${(e as any).type}\ndata: ${JSON.stringify(e)}\n\n`).join(''), { headers: { 'content-type': 'text/event-stream' } })
+  const talkOf = (words: string[], stop = 'end_turn') => sse([
+    { type: 'message_start', message: { id: 'm', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', content: [], stop_reason: null, usage: { input_tokens: 1, output_tokens: 1 } } },
+    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } }, ...words.map(text => ({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })),
+    { type: 'content_block_stop', index: 0 }, { type: 'message_delta', delta: { stop_reason: stop }, usage: { output_tokens: 3 } }, { type: 'message_stop' }])
+  const lines = async (r: Response) => (await r.text()).trim().split('\n').map(l => JSON.parse(l)), hi = (text = 'Hello') => ({ talk: [{ role: 'user', text }] })
+  beforeEach(() => { vi.stubEnv('HAIKU_CHATS_A_DAY', ''); answer = () => talkOf(['Hi ', 'there.\nBye.']) })
+
+  it('streams the answer of Haiku in pieces and says what is left', async () => {
+    const POST = await load(), r = await POST(ask(hi())), b = JSON.parse(sent[0].init.body)
+    expect(r.status).toBe(200); expect(r.headers.get('x-left')).toBe('19'); expect(await lines(r)).toEqual([{ t: 'Hi ' }, { t: 'there.\nBye.' }, { end: 'end' }])
+    expect(b.model).toBe('claude-haiku-5-5'); expect(b.stream).toBe(true); expect(b.messages).toEqual([{ role: 'user', content: 'Hello' }]); expect(b).not.toHaveProperty('fallbacks'); expect(b).not.toHaveProperty('temperature')
+  })
+  it('passes on why an answer ended', async () => {
+    const POST = await load()
+    for (const [stop, end] of [['refusal', 'declined'], ['max_tokens', 'long'], ['tool_use', 'broke']]) { answer = () => talkOf(['x'], stop); expect((await lines(await POST(ask(hi(), { 'x-ip': stop })))).at(-1)).toEqual({ end }) }
+  })
+  it('gives one visitor twenty a day and few a minute, and the whole site its own limit', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 30, 1) })
+    try {
+      const POST = await load(), codes: number[] = []
+      for (let i = 0; i < 9; i++) codes.push((await POST(ask(hi()))).status)
+      expect(codes).toEqual([...Array(8).fill(200), 429])
+      let ok = 8; for (let m = 1; m < 8; m++) { vi.setSystemTime(Date.UTC(2026, 11, 30, 1, m)); for (let i = 0; i < 5; i++) if ((await POST(ask(hi()))).status === 200) ok++ }
+      expect(ok).toBe(20); expect((await POST(ask(hi(), { 'x-ip': '9.9.9.9' }))).status).toBe(200)
+      vi.setSystemTime(Date.UTC(2026, 11, 31, 1)); expect((await POST(ask(hi()))).status).toBe(200)
+      vi.resetModules(); vi.stubEnv('HAIKU_CHATS_A_DAY', '2'); const P2 = await load(); const all = []; for (let i = 0; i < 3; i++) all.push((await P2(ask(hi(), { 'x-ip': 'v' + i }))).status); expect(all).toEqual([200, 200, 429])
+    } finally { vi.useRealTimers() }
+  })
+  it('refuses other sites, odd talks and a missing key without asking Claude', async () => {
+    const POST = await load()
+    expect((await POST(ask(hi(), { origin: 'https://elsewhere.com' }))).status).toBe(403)
+    for (const talk of [[], 'x', [{ role: 'system', text: 'x' }], [{ role: 'user', text: ' ' }], [{ role: 'user', text: 'x'.repeat(2001) }], [{ role: 'user', text: 'a' }, { role: 'assistant', text: 'b' }]]) expect((await POST(ask({ talk }))).status).toBe(400)
+    vi.stubEnv('ANTHROPIC_API_KEY', ''); expect((await POST(ask(hi()))).status).toBe(503); expect(sent.length).toBe(0)
+  })
+  it('keeps a long talk within bounds and always starts with the visitor', async () => {
+    const { fit, ALL } = await import('../src/chat/haiku'), long = Array.from({ length: 31 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', text: String(i).padEnd(1900, '.') })), f = fit(long)!
+    expect(f[0].role).toBe('user'); expect(f.at(-1)!.text.startsWith('30')).toBe(true); expect(f.reduce((n, x) => n + x.text.length, 0)).toBeLessThanOrEqual(ALL)
+  })
+  it('says nothing about the key when Claude refuses it', async () => {
+    const POST = await load(); answer = () => Response.json({ type: 'error', error: { type: 'authentication_error', message: 'key test-claude-key of org Secret' } }, { status: 401 })
+    const r = await POST(ask(hi())), t = await r.text(); expect(r.status).toBe(503); expect(t).not.toMatch(/Secret|test-claude/)
+  })
+})

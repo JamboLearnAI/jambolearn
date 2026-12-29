@@ -17,11 +17,14 @@ export async function keep(key: string, v: unknown, seconds: number) {
 /** Counts one use. False when the limit for this stretch of time is reached. */
 export async function count(name: string, max: number, seconds: number): Promise<boolean> {
   // Several copies of this function can run at once, so the shared number counts as well as this one's own.
-  const key = `${name}:${Math.floor(Date.now() / 1000 / seconds)}`, n = Math.max(Number(local.get(key)?.v ?? 0), Number(await cache()?.get(key).catch(() => 0) ?? 0))
+  const n = await used(name, seconds)
   if (n >= max) return false
-  await keep(key, n + 1, seconds)
+  await keep(slot(name, seconds), n + 1, seconds)
   return true
 }
+const slot = (name: string, seconds: number) => `${name}:${Math.floor(Date.now() / 1000 / seconds)}`
+/** How often something was counted in this stretch of time. */
+export const used = async (name: string, seconds: number) => { const key = slot(name, seconds); return Math.max(Number(local.get(key)?.v ?? 0), Number(await cache()?.get(key).catch(() => 0) ?? 0)) }
 /** Stands in for the visitor's address, which itself is not stored. */
 export const who = (r: Request) => createHash('sha256').update('jl' + (ipAddress(r) ?? 'local') + new Date().toISOString().slice(0, 10)).digest('hex').slice(0, 16)
 /** Only this site's own pages may call. */

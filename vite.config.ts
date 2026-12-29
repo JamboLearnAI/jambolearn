@@ -23,7 +23,9 @@ const functions = (): Plugin => ({
       const parts: Buffer[] = []; for await (const c of req) parts.push(c as Buffer)
       const f = (await s.ssrLoadModule(`/api/${name}.ts`))[req.method!], h = new Headers(Object.entries(req.headers).filter(x => typeof x[1] === 'string') as [string, string][])
       const r: Response = f ? await f(new Request(`http://${req.headers.host}/api${req.url}`, { method: req.method, headers: h, body: parts.length ? Buffer.concat(parts) : undefined })) : new Response(null, { status: 405 })
-      res.statusCode = r.status; r.headers.forEach((v, k) => res.setHeader(k, v)); res.end(await r.text())
+      res.statusCode = r.status; r.headers.forEach((v, k) => res.setHeader(k, v))
+      if (r.body) for await (const c of r.body as any) res.write(c)
+      res.end()
     })
   },
 })

@@ -39,7 +39,7 @@ export function Shell({ page, next, children }: { page: string; next: string; ch
   const [hidden, setHidden] = useState(() => localStorage.getItem('jl-side') === 'off')
   const sheet = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    const f = () => setScrolled(scrollY > innerHeight * 0.55)
+    const f = () => setScrolled(scrollY > (innerWidth > 1000 ? innerHeight * 0.55 : 12))
     f()
     addEventListener('scroll', f, { passive: true })
     return () => removeEventListener('scroll', f)

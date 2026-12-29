@@ -4,6 +4,7 @@ import * as F from '../ascii/figures'
 import { SITE } from '../config'
 import { Copy, Mark, Pill, Spec } from '../ui/kit'
 import { NAV, Socials } from '../ui/Shell'
+import { FreeChat } from './FreeChat'
 
 const go = (href: string, t: string) => <a className="more" href={href}>{t} <span aria-hidden="true">→</span></a>
 type Section = { id: string; title: string; line: string; text: string; rows: [ReactNode, ReactNode][]; link: ReactNode; make: () => F.Figure }
@@ -103,13 +104,14 @@ export default function Home() {
       <section id="hero" className="hero">
         <div className="copy">
           <h1>Raise your own AI. <em>Right at home.</em></h1>
-          <p className="lede">JamboLearn puts a small AI on your own computer. You correct it, it learns, and an elephant never forgets. No code, no cloud, no account.</p>
-          <div className="row"><a className="btn big solid" href="#/chat">Start teaching</a><a className="btn big" href="#/learn">How it works</a></div>
+          <p className="lede">Ask Claude Haiku here, free. Then raise a small AI of your own: it lives on your computer, and it learns when you correct it.</p>
+          <FreeChat />
+          <div className="row next"><a className="btn big" href="#/chat">Teach your own AI</a><a className="btn big" href="#/learn">How it works</a></div>
           <ul className="quick">
             {([['chat', 'Chat', 'Ask, correct, teach', 'in seconds'], ['pons', 'Pons', 'Every new token, read out', 'live'], ['check', 'Token check', 'Who really holds it', 'live'], ['game', 'Teach Me', 'One tiny AI, one round', '30 s'], ['make', 'Make', 'A sentence becomes 3D', 'free']] as const).map(([p, a, b, c]) =>
               <li key={p}><a href={`#/${p}`}><b>{a}</b><span>{b}</span><i>{c}</i></a></li>)}
           </ul>
-          <p className="mono">free · runs in your browser · lessons stay with you</p>
+          <p className="mono">your own AI is free · runs in your browser · lessons stay with you</p>
           {SITE.token.address && <div className="ca"><span className="mono breakall">{SITE.token.symbol} {SITE.token.address}</span><div className="row"><a className="btn sm solid" href={SITE.token.buy} target="_blank" rel="noreferrer">Buy on Pons</a><Copy text={SITE.token.address}>Copy address</Copy></div></div>}
         </div>
         <div className="slot" />
