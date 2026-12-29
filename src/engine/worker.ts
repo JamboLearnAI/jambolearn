@@ -61,7 +61,7 @@ const api: Record<string, (a: any, tick: (x: any) => void) => Promise<any>> = {
     loaded = id
     return { backend: be }
   },
-  async generate({ messages, max, temperature, base, seed }: { messages: Msg[]; max: number; temperature: number; base?: boolean; seed?: number }, tick) {
+  async generate({ messages, max, temperature, base, seed, said }: { messages: Msg[]; max: number; temperature: number; base?: boolean; seed?: number; said?: string }, tick) {
     const { m, t } = need()
     halt = false
     let ids = t.chat(messages)
@@ -69,7 +69,7 @@ const api: Record<string, (a: any, tick: (x: any) => void) => Promise<any>> = {
     for (let k = 1; ids.length > room && k < messages.length; k++) ids = t.chat(messages.slice(k))
     const bytes: number[] = [], t0 = performance.now()
     let n = 0, sent = ''
-    for await (const id of m.generate(ids, { max, temperature, topP: 0.9, stop: [t.eos, 0], useLora: !base, halt: () => halt, seed })) {
+    for await (const id of m.generate(ids, { max, temperature, topP: 0.9, stop: [t.eos, 0], useLora: !base, halt: () => halt, seed, said: said ? t.encode(said) : undefined })) {
       n++
       bytes.push(...t.bytes(id))
       const text = new TextDecoder().decode(new Uint8Array(bytes)).replace(/\uFFFD+$/, '')

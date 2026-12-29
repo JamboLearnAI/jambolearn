@@ -86,7 +86,7 @@ export function Footer() {
       <Wall />
       <div className="footin">
         <div className="footlogo"><span className="logo"><Mark /><span>jambolearn</span></span><p>An AI you teach by correcting it</p></div>
-        {col('Teach', ['chat', 'terminal', 'game', 'get'])}{col('Tools', ['pons', 'dashboard', 'check', 'make'])}{col('Understand', ['learn', 'engine', 'token'])}
+        {col('Teach', ['chat', 'room', 'terminal', 'game', 'get'])}{col('Tools', ['pons', 'dashboard', 'check', 'make'])}{col('Understand', ['learn', 'engine', 'token'])}
       </div>
       <div className="footend"><span>jambolearn.com</span><span className="social"><Socials /></span></div>
     </footer>

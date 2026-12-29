@@ -7,6 +7,7 @@ import Home from './pages/Home'
 
 const LOAD: Record<string, () => Promise<{ default: React.ComponentType }>> = {
   chat: () => import('./pages/Chat'),
+  room: () => import('./pages/Room'),
   pons: () => import('./pages/Pons'),
   game: () => import('./pages/Game'),
   check: () => import('./pages/Check'),

@@ -22,6 +22,7 @@ Small models get plenty wrong. That is the point here, and the [Engine page](htt
 | Page | What it does |
 | --- | --- |
 | [Chat](https://jambolearn.com/#/chat) | Ask, correct, teach, and go back to an earlier version |
+| [Two in a room](https://jambolearn.com/#/room) | The downloaded model and your taught one talk to each other. Correct a line and hear what changes |
 | [Game](https://jambolearn.com/#/game) | Teach a tiny AI in 30 seconds by sorting messages |
 | [Learn](https://jambolearn.com/#/learn) | A short course, with numbers read from the real model |
 | [Make](https://jambolearn.com/#/make) | Turn a sentence into a 3D scene, or four numbers into a box for the laser cutter |

@@ -24,12 +24,12 @@ function Text({ t }: { t: string }) {
   return <>{t.split(/```\w*\n?/).map((b, i) => i % 2 ? <pre key={i}>{b.trimEnd()}</pre> : <span key={i}>{b.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((x, j) => x.startsWith('**') && x.length > 4 ? <b key={j}>{x.slice(2, -2)}</b> : x.startsWith('`') && x.length > 2 ? <code key={j}>{x.slice(1, -1)}</code> : x)}</span>)}</>
 }
 
-function Correct({ q, a, system, onDone, onClose }: { q: string; a: string; system?: string; onDone: (seconds: number) => void; onClose: () => void }) {
+export function Correct({ q, a, system, onDone, onClose }: { q: string; a: string; system?: string; onDone: (seconds: number, text: string) => void; onClose: () => void }) {
   const [text, setText] = useState(a), [tick, setTick] = useState<{ step: number; steps: number; loss: number; phase: string } | null>(null), [err, setErr] = useState('')
   const run = async () => {
     setErr('')
     setTick({ step: 0, steps: 1, loss: 0, phase: 'prepare' })
-    try { const r = await E.teach({ q, a: text.trim() }, system, setTick); if (r.halted) setTick(null); else onDone(r.seconds) } catch (e: any) { setErr(e.message); setTick(null) }
+    try { const r = await E.teach({ q, a: text.trim() }, system, setTick); if (r.halted) setTick(null); else onDone(r.seconds, text.trim()) } catch (e: any) { setErr(e.message); setTick(null) }
   }
   return (
     <form className="correct" onSubmit={e => { e.preventDefault(); run() }}>

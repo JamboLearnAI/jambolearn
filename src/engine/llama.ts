@@ -139,8 +139,8 @@ export class Llama {
   }
 
   /** Yields sampled token ids until the model stops, the limit is reached or `halt` says so. */
-  async *generate(prompt: number[], o: { max: number; temperature: number; topP: number; stop: number[]; useLora: boolean; halt: () => boolean; seed?: number }) {
-    const cache: Cache = [], seen = new Map<number, number>()
+  async *generate(prompt: number[], o: { max: number; temperature: number; topP: number; stop: number[]; useLora: boolean; halt: () => boolean; seed?: number; said?: number[] }) {
+    const cache: Cache = [], seen = new Map<number, number>((o.said ?? []).map(id => [id, 1]))
     let seed = o.seed ?? Math.floor(Math.random() * 2 ** 31)
     const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0), seed / 2 ** 32)
     let next = prompt

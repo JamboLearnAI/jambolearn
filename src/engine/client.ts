@@ -57,7 +57,8 @@ export function open(modelId = state.modelId ?? localStorage.getItem('jl-model')
 }
 
 export type Turn = { role: 'system' | 'user' | 'assistant'; content: string }
-export const generate = (messages: Turn[], o: { max: number; temperature: number; base?: boolean; seed?: number }, onText: (t: string) => void) =>
+/** `said` is text whose words become a little less likely, on top of the ones in the answer itself. */
+export const generate = (messages: Turn[], o: { max: number; temperature: number; base?: boolean; seed?: number; said?: string }, onText: (t: string) => void) =>
   busy(() => call<{ text: string; tokens: number; perSecond: number }>('generate', { messages, ...o }, t => onText(t.text)))
 export const halt = () => worker?.postMessage({ op: 'halt' })
 

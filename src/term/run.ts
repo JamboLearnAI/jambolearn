@@ -14,7 +14,7 @@ export type Out =
   | { kind: 'scene'; scene: Scene; say: string }
 export type Io = { print: (o: Out) => (next: Out) => void; clear: () => void; go: (page: string) => void; save: (b: Blob, name: string) => void }
 
-export const PAGES = ['chat', 'pons', 'dashboard', 'game', 'check', 'make', 'learn', 'get', 'engine', 'token']
+export const PAGES = ['chat', 'room', 'pons', 'dashboard', 'game', 'check', 'make', 'learn', 'get', 'engine', 'token']
 export const COMMANDS: [name: string, use: string, what: string][] = [
   ['ask', 'ask <question>', 'ask your AI. Plain text without a command does the same'],
   ['teach', 'teach <right answer>', 'correct the last answer. Or: teach <question> => <answer>'],

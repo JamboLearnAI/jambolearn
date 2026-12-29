@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Home, MessageCircle, Timer, ScanSearch, Box, BookOpen, HardDriveDownload, Cpu, CircleDollarSign, PanelLeft, Ellipsis, X, ArrowUpRight, LayoutDashboard, SquareTerminal, CandlestickChart, MessageCircleQuestion } from 'lucide-react'
+import { Home, MessageCircle, Timer, ScanSearch, Box, BookOpen, HardDriveDownload, Cpu, CircleDollarSign, PanelLeft, Ellipsis, X, ArrowUpRight, LayoutDashboard, SquareTerminal, CandlestickChart, MessageCircleQuestion, MessagesSquare } from 'lucide-react'
 import { SITE } from '../config'
 import { Ascii, Logo } from './kit'
 import { elephant } from '../ascii/figures'
@@ -9,7 +9,7 @@ import { HeadLinks } from './HeadLinks'
 import { TokenButton } from './TokenButton'
 
 export const NAV = [
-  ['', 'Home', Home], ['chat', 'Chat', MessageCircle], ['game', 'Teach Me', Timer], ['check', 'Token check', ScanSearch], ['make', 'Make in 3D', Box],
+  ['', 'Home', Home], ['chat', 'Chat', MessageCircle], ['room', 'Two in a room', MessagesSquare], ['game', 'Teach Me', Timer], ['check', 'Token check', ScanSearch], ['make', 'Make in 3D', Box],
   ['learn', 'Course', BookOpen], ['pons', 'Pons', CandlestickChart], ['dashboard', 'Dashboard', LayoutDashboard], ['terminal', 'Terminal', SquareTerminal], ['get', 'Take it with you', HardDriveDownload], ['engine', 'Engine', Cpu], ['token', SITE.token.symbol, CircleDollarSign],
 ] as const
 const DOCK = ['', 'chat', 'pons', 'terminal']
