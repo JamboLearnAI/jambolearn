@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Link picture</title>
+<!-- Draws the picture for a shared link: /dev/card.html#chat. 1200 by 630, saved to public/cards. -->
+<style>
+  *{margin:0;box-sizing:border-box}
+  body{width:1200px;height:630px;background:#131417;color:#ebebe6;font:500 29px/1.4 "Schibsted Grotesk Variable";position:relative;overflow:hidden}
+  canvas{position:absolute;inset:0;width:1200px;height:630px}#far{opacity:.16}
+  .shade{position:absolute;inset:0;background:linear-gradient(90deg,#131417 34%,#13141700 62%)}
+  .t{position:absolute;left:64px;top:52px;bottom:52px;width:680px;display:flex;flex-direction:column}
+  .logo{display:flex;align-items:center;gap:12px;font:italic 400 38px/1 "Instrument Serif"}.logo img{width:50px}
+  h1{font:400 98px/.98 "Instrument Serif";letter-spacing:-.02em;margin-top:auto}h1 em{color:#f58aa0;display:block}
+  p{color:#b4b6bd;margin:26px 0 auto;max-width:520px;text-wrap:balance}
+  .u{font:400 23px "IBM Plex Mono";color:#85878f}
+</style>
+<body><canvas id="far"></canvas><canvas id="art"></canvas><div class="shade"></div>
+<div class="t"><div class="logo"><img src="../src/art/mark.webp" alt="">jambolearn</div><h1></h1><p></p><div class="u"></div></div>
+<script type="module">
+import '@fontsource/instrument-serif/400.css'; import '@fontsource/instrument-serif/400-italic.css'; import '@fontsource-variable/schibsted-grotesk'; import '@fontsource/ibm-plex-mono/400.css'; import '@fontsource/ibm-plex-mono/600.css'
+import * as THREE from 'three'
+import { AsciiStage } from '../src/ascii/stage'
+import * as F from '../src/ascii/figures'
+import { CARDS } from '../src/cards'
+const page = location.hash.slice(1), [a, b, line] = CARDS[page], $ = s => document.querySelector(s)
+$('h1').append(a, Object.assign(document.createElement('em'), { textContent: b })); $('p').textContent = line; $('.u').textContent = 'jambolearn.com' + (page && '/' + page)
+const pair = () => { const g = new THREE.Group(), l = F.elephant(F.BONE), r = F.elephant(F.PINK); l.group.scale.setScalar(.62); r.group.scale.setScalar(.62); l.group.position.set(-1.45, .75, 0); r.group.position.set(1.35, -1.15, .6); l.group.rotation.y = .35; r.group.rotation.y = Math.PI - .35; g.add(l.group, r.group); return { group: g, tick: t => { l.tick(t); r.tick(t + 1.3) } } }
+const green = () => { const e = F.elephant(F.GREEN), g = new THREE.Group(); e.group.rotation.y = -.5; g.add(e.group); return { group: g, tick: e.tick } }
+const blue = () => { const e = F.elephant(F.BLUE), g = new THREE.Group(); e.group.rotation.y = -.5; g.add(e.group); return { group: g, tick: e.tick } }
+const ART = { '': F.hero, chat: F.correction, room: pair, game: F.clock, check: F.supply, make: F.solids, learn: F.book, get: F.disk, pons: () => F.elephant(F.GOLD), dashboard: F.hero, terminal: blue, engine: F.solids, token: green }
+await Promise.all(['400 40px "Instrument Serif"', 'italic 400 40px "Instrument Serif"', '500 29px "Schibsted Grotesk Variable"', '600 16px "IBM Plex Mono"', '400 16px "IBM Plex Mono"'].map(f => document.fonts.load(f)))
+const far = new AsciiStage($('#far'), { field: false, cell: 6 }), temple = F.pantheon(); far.scene.add(temple.group)
+far.onFrame = t => { temple.tick(4); temple.group.scale.setScalar(far.span * .98 / 8.6); temple.group.position.x = far.span * far.camera.aspect * .2 }
+const s = new AsciiStage($('#art'), { field: false, cell: 5, gain: page === 'chat' ? 1.5 : 1.12 }), f = ART[page](), base = f.group.scale.x; s.scene.add(f.group)
+// Size, distance from the middle and moment, where the usual ones do not fit.
+const [k, x, at] = { '': [.8, .23, 4], dashboard: [.8, .23, 4], check: [.8, .29, 4], room: [.9, .24, 4], get: [1, .25, 0], pons: [.84, .23, 4], terminal: [.84, .215, 4], token: [.84, .215, 4] }[page] ?? [1, .235, 4]
+s.onFrame = () => { f.tick(at); f.group.scale.setScalar(base * k * s.span / 6.2); f.group.position.x = s.span * s.camera.aspect * x }
+setTimeout(() => { document.body.dataset.ready = '1' }, 900)
+</script>
